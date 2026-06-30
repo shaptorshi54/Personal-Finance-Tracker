@@ -34,15 +34,15 @@ const Login = () => {
         },
         body: JSON.stringify(formData)
       })
-      // localStorage.getItem('registeredUser');
+
       const data = await response.json();
       console.log(data);
       if (!response.ok) {
         console.error(data.message);
         return;
       }
-      navigate('/logged');
       login(data.token, data.user);
+      navigate('/logged');
     } catch (error) {
       console.log({ message: error });
     }

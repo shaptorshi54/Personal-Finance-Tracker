@@ -6,7 +6,8 @@ export interface userType extends Document {
     email: string,
     password: string,
     createdAt: Date,
-    updatedAt: Date
+    updatedAt: Date,
+    // role: string
 }
 
 const userSchema = new Schema<userType>({
@@ -30,6 +31,11 @@ const userSchema = new Schema<userType>({
         type: String,
         required: true,
     },
+    // role: {
+    //     type: String,
+    //     enum: ["ADMIN", "ANALYST", "VIEWER"],
+    //     default: "VIEWER"
+    // }
 },
     {
         timestamps: true

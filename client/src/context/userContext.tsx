@@ -4,7 +4,8 @@ import { useNavigate } from 'react-router-dom';
 
 interface User {
     name: string,
-    email: string
+    email: string,
+    role: "ADMIN" | "ANALYST" | "VIEWER"
 }
 
 interface authContextType {
@@ -37,7 +38,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
             console.error(`Invalid user data in localstorage`);
             localStorage.removeItem(`loggedUser`);
         }
-    },[])
+    }, [])
 
     const login = (token: string, user: User) => {
         setToken(token);
@@ -53,7 +54,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
         localStorage.removeItem('loggedUser');
         navigate('/login');
     }
-
+    
     return (
         <AuthContext.Provider value={{ user, token, login, logout }}>
             {children}

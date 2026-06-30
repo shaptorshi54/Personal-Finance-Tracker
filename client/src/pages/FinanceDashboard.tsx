@@ -17,11 +17,12 @@ const FinanceDashboard = () => {
     category: "",
     amount: ""
   })
+  const safeRecords = Array.isArray(records) ? records : []
   const [showIncomeModal, setShowIncomeModal] = useState(false);
   const [showExpenseModal, setShowExpenseModal] = useState(false);
-  const totalIncome = records.filter(r => r.type === "income").reduce((acc, curr) => acc + curr.amount, 0)
+  const totalIncome = safeRecords.filter(r => r.type === "income").reduce((acc, curr) => acc + Number(curr.amount || 0), 0)
 
-  const totalExpense = records.filter(r => r.type === "expense").reduce((acc, curr) => acc + curr.amount, 0)
+  const totalExpense = safeRecords.filter(r => r.type === "expense").reduce((acc, curr) => acc + Number(curr.amount || 0), 0)
 
   const balance = totalIncome - totalExpense;
   const savings = balance;
@@ -46,9 +47,14 @@ const FinanceDashboard = () => {
         })
       })
       const data = await response.json();
-      setRecords(prev => [...prev, data.records]);
+      
+      if (!response.ok) {
+        alert(data.message || "An error occurred");
+        return;
+      }
+      
+      setRecords(prev => [...prev, ...(Array.isArray(data.records) ? data.records : [data.records])].filter(Boolean));
 
-      // (categories.length === 0) ? `${alert(`Please first create atleast one category`)}` : ``
       setFormData({
         category: "",
         amount: ""
@@ -71,7 +77,12 @@ const FinanceDashboard = () => {
           }
         })
         const data = await response.json();
-        setRecords(data);
+        
+        if (response.ok) {
+          setRecords((Array.isArray(data) ? data : data.records || []).filter(Boolean));
+        } else {
+          setRecords([]);
+        }
       } catch (error) {
         console.error(error);
       }
@@ -148,8 +159,8 @@ const FinanceDashboard = () => {
                   {/* Category */}
                   <div>
                     <label className=''>Category</label>
-                    <select className="flex border p-2 mt-2 rounded-md" name="category" value={formData.category} onChange={handleChange}>
-                      <option>Select Category</option>
+                    <select className="flex border p-2 mt-2 rounded-md w-full outline-none" name="category" value={formData.category} onChange={handleChange} required>
+                      <option value="">Select Category</option>
                       {filteredIncomeCategories.map((category) => (
                         <option key={category._id} value={category._id}>
                           {category.name}
@@ -190,7 +201,7 @@ const FinanceDashboard = () => {
                   {/* Category */}
                   <div>
                     <label className=''>Category</label>
-                    <select className="flex border p-2 mt-2 rounded-md" name="category" value={formData.category} onChange={handleChange}>
+                    <select className="flex border p-2 mt-2 rounded-md w-full outline-none" name="category" value={formData.category} onChange={handleChange} required>
                       <option value="">Select Category</option>
                       {filteredExpenseCategories.map((category) => (
                         <option key={category._id} value={category._id}>
