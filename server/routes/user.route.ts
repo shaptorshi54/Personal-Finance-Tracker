@@ -4,6 +4,7 @@ import { addFinancialRecords, getFinancialRecords } from '../controllers/records
 import { addDebts, updateDebts, getDebts, deleteDebts, payDebts } from '../controllers/debt.controller'
 import { addCategory, deleteCategory, getCategory, updateCategory } from '../controllers/category.controller'
 import { authMiddleware } from '../middleware/debt.middleware'
+// import { roleMiddleware } from '../middleware/debt.middleware'
 
 const router = express.Router();
 
@@ -24,5 +25,12 @@ router.post('/categories', authMiddleware, addCategory)
 router.get('/categories', authMiddleware, getCategory)
 router.put('/categories', authMiddleware, updateCategory)
 router.delete('/categories/:id', authMiddleware, deleteCategory)
+
+// router.get('/analytics', authMiddleware, roleMiddleware(`ANALYST`),(req,res)=>{
+//     res.send(`Analytics Data`)
+// })
+// router.get('/categories', authMiddleware, roleMiddleware(`ADMIN`),(req,res)=>{
+//     res.send(`Analytics Data`)
+// })
 
 export default router

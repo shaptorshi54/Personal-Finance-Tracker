@@ -11,9 +11,7 @@ interface debtType {
 }
 
 const debtSchema = new Schema<debtType>({
-    // userId: { type: String, required: true },
-    // balance: { type: Number, required: true },
-    // userId: String,
+    userId: { type: String, required: true },
     name: { type: String, required: true },
     totalAmount: { type: Number, required: true },
     interestRate: { type: Number, required: true },

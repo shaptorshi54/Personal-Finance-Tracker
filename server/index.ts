@@ -11,7 +11,13 @@ const port = process.env.PORT || 3000
 const app: Application = express();
 
 app.use(cors({
-    origin: `https://finsense-lyart.vercel.app`,
+    origin: [
+        'http://localhost:5173', 
+        'http://127.0.0.1:5173', 
+        'http://localhost:5174', 
+        'http://127.0.0.1:5174',
+        process.env.FRONTEND_URL?.trim() || ''
+    ].filter(Boolean),
     methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE'],
     credentials: true
 }))

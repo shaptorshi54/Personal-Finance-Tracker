@@ -22,12 +22,18 @@ const Transactions = () => {
   useEffect(() => {
     const fetchRecords = async () => {
       const response = await fetch(`${import.meta.env.VITE_BACKEND_URL}/api/financialRecords`, {
+        method: `GET`,
         headers: {
-          Authorization: `Bearer ${localStorage.getItem(`loginToken`)}`
+          Authorization: `Bearer ${localStorage.getItem(`loginToken`)}`,
+          "Content-Type": "application/json"
         }
       });
       const data = await response.json();
-      setRecords(Array.isArray(data) ? data : []);
+      if (response.ok) {
+        setRecords((Array.isArray(data) ? data : data.records || []).filter(Boolean));
+      } else {
+        setRecords([]);
+      }
     }
     fetchRecords();
     const fetchCategories = async () => {
@@ -43,12 +49,13 @@ const Transactions = () => {
       setCategories(data)
     }
     fetchCategories();
-  }, [records])
+  }, [])
   const getCategoryName = (id: string) => {
     const category = categories.find((c: any) => c._id === id);
     return category ? category.name : `Unknown`
   }
-  const filteredRecords = records.filter((record) => {
+  const safeRecords = Array.isArray(records) ? records : []
+  const filteredRecords = safeRecords.filter((record: { category: string; type: string }) => {
     const categoryName = getCategoryName(record.category);
 
     return (
